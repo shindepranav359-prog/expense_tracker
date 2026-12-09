@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - SmartTrack{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75 py-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-lg p-4 rounded-4">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-wallet2 text-primary fs-1 mb-2"></i>
+                    <h2 class="fw-bold font-outfit mt-2">Welcome Back</h2>
+                    <p class="text-secondary">Sign in to manage your budgets and tracking</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <!-- Username or Email -->
+                    <div class="mb-3">
+                        {{ form.username_or_email.label(class="form-label fw-medium") }}
+                        {{ form.username_or_email(class="form-control form-control-lg rounded-3" + (" is-invalid" if form.username_or_email.errors else ""), placeholder="Enter username or email") }}
+                        {% for error in form.username_or_email.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label fw-medium") }}
+                        {{ form.password(class="form-control form-control-lg rounded-3" + (" is-invalid" if form.password.errors else ""), placeholder="Enter password") }}
+                        {% for error in form.password.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Remember Me -->
+                    <div class="form-check mb-4">
+                        {{ form.remember(class="form-check-input") }}
+                        {{ form.remember.label(class="form-check-label text-secondary") }}
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid mb-3">
+                        {{ form.submit(class="btn btn-primary btn-lg rounded-3 fw-semibold font-outfit") }}
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <span class="text-secondary">New to SmartTrack? </span>
+                        <a href="{{ url_for('auth.register') }}" class="fw-semibold text-decoration-none">Sign Up</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

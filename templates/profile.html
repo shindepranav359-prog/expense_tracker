@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - SmartTrack{% endblock %}
+{% block header_title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: User Card -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm p-4 rounded-4 text-center">
+            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold mx-auto mb-3" style="width: 80px; height: 80px; fs-1;">
+                {{ current_user.username[0] | upper }}
+            </div>
+            <h4 class="font-outfit fw-bold m-0">{{ current_user.username }}</h4>
+            <p class="text-secondary mb-3">{{ current_user.email }}</p>
+            <hr class="text-muted">
+            <div class="text-start mt-3 text-secondary fs-7">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Account ID:</span>
+                    <span class="text-dark fw-medium">#{{ current_user.id }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Member Since:</span>
+                    <span class="text-dark fw-medium">{{ current_user.created_at.strftime('%B %d, %Y') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Profile and Password Forms -->
+    <div class="col-lg-8">
+        <!-- Edit Profile Details Card -->
+        <div class="card border-0 shadow-sm p-4 rounded-4 mb-4">
+            <h5 class="card-title font-outfit fw-bold mb-4">Account Details</h5>
+            
+            <form method="POST" action="{{ url_for('auth.profile') }}" novalidate>
+                {{ profile_form.hidden_tag() }}
+                <!-- Form Type Identifier -->
+                <input type="hidden" name="form_type" value="profile">
+
+                <div class="row g-3">
+                    <!-- Username -->
+                    <div class="col-md-6">
+                        {{ profile_form.username.label(class="form-label fw-medium") }}
+                        {{ profile_form.username(class="form-control" + (" is-invalid" if profile_form.username.errors else "")) }}
+                        {% for error in profile_form.username.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-6">
+                        {{ profile_form.email.label(class="form-label fw-medium") }}
+                        {{ profile_form.email(class="form-control" + (" is-invalid" if profile_form.email.errors else "")) }}
+                        {% for error in profile_form.email.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    {{ profile_form.submit(class="btn btn-primary px-4 py-2") }}
+                </div>
+            </form>
+        </div>
+
+        <!-- Change Password Card -->
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+            <h5 class="card-title font-outfit fw-bold mb-4">Change Password</h5>
+            
+            <form method="POST" action="{{ url_for('auth.profile') }}" novalidate>
+                {{ password_form.hidden_tag() }}
+                <!-- Form Type Identifier -->
+                <input type="hidden" name="form_type" value="password">
+
+                <!-- Current Password -->
+                <div class="mb-3">
+                    {{ password_form.old_password.label(class="form-label fw-medium") }}
+                    {{ password_form.old_password(class="form-control" + (" is-invalid" if password_form.old_password.errors else ""), placeholder="Enter current password") }}
+                    {% for error in password_form.old_password.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-3">
+                    <!-- New Password -->
+                    <div class="col-md-6">
+                        {{ password_form.new_password.label(class="form-label fw-medium") }}
+                        {{ password_form.new_password(class="form-control" + (" is-invalid" if password_form.new_password.errors else ""), placeholder="Enter new password") }}
+                        {% for error in password_form.new_password.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Confirm New Password -->
+                    <div class="col-md-6">
+                        {{ password_form.confirm_new_password.label(class="form-label fw-medium") }}
+                        {{ password_form.confirm_new_password(class="form-control" + (" is-invalid" if password_form.confirm_new_password.errors else ""), placeholder="Confirm new password") }}
+                        {% for error in password_form.confirm_new_password.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    {{ password_form.submit(class="btn btn-primary px-4 py-2") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+expense_tracker/
+│── app.py                 # Application factory and initialization
+│── config.py              # Configuration classes (development, testing, production)
+│── models.py              # SQLAlchemy database models
+│── forms.py               # Flask-WTF forms for input validation
+│── requirements.txt       # Project dependencies
+│── README.md              # Documentation
+│── .gitignore             # Git ignore file
+│── instance/              # SQLite database (auto-generated)
+│── static/
+│   ├── css/
+│   │   └── style.css      # Custom styles including dark mode and animations
+│   ├── js/
+│   │   └── app.js         # Chart.js initialization, dark mode toggle, interactive logic
+│   └── images/
+│── templates/
+│   ├── base.html          # Base layout (sidebar, navbar, toast alerts, dark mode structure)
+│   ├── index.html         # Landing page (for unauthenticated users)
+│   ├── login.html         # Login page
+│   ├── register.html      # Registration page
+│   ├── dashboard.html     # Interactive dashboard with Chart.js charts
+│   ├── expenses.html      # Expense management table (with filtering, sorting, search, pagination)
+│   ├── income.html        # Income management table (with search and filtering)
+│   ├── reports.html       # Advanced reporting (filtering, CSV export)
+│   ├── profile.html       # Profile management (update username, email, password)
+│   ├── budget.html        # Budget setting and progress bars
+│   └── settings.html      # App/display settings
+└── routes/
+    ├── __init__.py        # Blueprint definition helper (if needed)
+    ├── auth.py            # Authentication routes (register, login, logout, profile update)
+    ├── dashboard.py       # Dashboard view and dynamic data API
+    ├── expense.py         # Expense CRUD routes
+    ├── income.py          # Income CRUD routes
+    ├── reports.py         # Report compilation & CSV export routes
+    └── budget.py          # Budget configuration & monitoring routes

@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - SmartTrack{% endblock %}
+{% block header_title %}Financial Reports & Analytics{% endblock %}
+
+{% block content %}
+<!-- Filtering & Export Bar -->
+<div class="card border-0 shadow-sm p-4 rounded-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <!-- Date Filters Form -->
+        <form method="GET" action="{{ url_for('reports.index') }}" class="row g-3 align-items-end flex-grow-1">
+            <div class="col-md-4 col-lg-3">
+                <label class="form-label fw-medium">Report Period</label>
+                <select name="preset" id="presetSelect" class="form-select">
+                    <option value="this_month" {% if preset == 'this_month' %}selected{% endif %}>This Month</option>
+                    <option value="last_month" {% if preset == 'last_month' %}selected{% endif %}>Last Month</option>
+                    <option value="this_year" {% if preset == 'this_year' %}selected{% endif %}>This Year</option>
+                    <option value="custom" {% if preset == 'custom' %}selected{% endif %}>Custom Range</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3 col-lg-2.5 custom-date-field {% if preset != 'custom' %}d-none{% endif %}">
+                <label class="form-label fw-medium">From</label>
+                <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+            </div>
+            
+            <div class="col-md-3 col-lg-2.5 custom-date-field {% if preset != 'custom' %}d-none{% endif %}">
+                <label class="form-label fw-medium">To</label>
+                <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary px-3 py-2 w-100">Generate</button>
+            </div>
+        </form>
+
+        <!-- Export Buttons -->
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('reports.export_csv', preset=preset, start_date=start_date, end_date=end_date) }}" class="btn btn-outline-success d-flex align-items-center gap-2">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </a>
+            <a href="{{ url_for('reports.export_pdf', preset=preset, start_date=start_date, end_date=end_date) }}" class="btn btn-outline-danger d-flex align-items-center gap-2">
+                <i class="bi bi-file-earmark-pdf"></i> Export PDF
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Financial Summary Cards -->
+<div class="row g-4 mb-4">
+    <!-- Total Income -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+            <span class="text-secondary text-uppercase fw-semibold fs-7 mb-1 d-block">Period Income</span>
+            <h3 class="font-outfit fw-bold text-success m-0">{{ currency_symbol }}{{ "%.2f" | format(total_income) }}</h3>
+        </div>
+    </div>
+
+    <!-- Total Expenses -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+            <span class="text-secondary text-uppercase fw-semibold fs-7 mb-1 d-block">Period Expenses</span>
+            <h3 class="font-outfit fw-bold text-danger m-0">{{ currency_symbol }}{{ "%.2f" | format(total_expense) }}</h3>
+        </div>
+    </div>
+
+    <!-- Period Net Savings -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+            <span class="text-secondary text-uppercase fw-semibold fs-7 mb-1 d-block">Net Savings</span>
+            <h3 class="font-outfit fw-bold m-0 {{ 'text-success' if savings >= 0 else 'text-danger' }}">
+                {{ currency_symbol }}{{ "%.2f" | format(savings) }}
+            </h3>
+            <span class="fs-8 text-muted mt-1 d-block">
+                Savings Rate: {% if total_income > 0 %}{{ "%.1f" | format((savings / total_income) * 100) }}{% else %}0{% endif %}%
+            </span>
+        </div>
+    </div>
+
+    <!-- Average Monthly Expense -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+            <span class="text-secondary text-uppercase fw-semibold fs-7 mb-1 d-block">Avg Monthly Spending</span>
+            <h3 class="font-outfit fw-bold text-dark m-0">{{ currency_symbol }}{{ "%.2f" | format(avg_monthly_expense) }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Highlight Cards: Highest Transaction Records -->
+<div class="row g-4 mb-4">
+    <!-- Highest Income -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+            <h5 class="card-title font-outfit fw-bold mb-3 text-success">
+                <i class="bi bi-arrow-up-circle-fill me-2"></i> Highest Income
+            </h5>
+            {% if highest_income %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold font-outfit fs-4">+{{ currency_symbol }}{{ "%.2f" | format(highest_income.amount) }}</span>
+                    <span class="badge bg-success-subtle text-success">{{ highest_income.category }}</span>
+                </div>
+                <div class="text-muted fs-7">
+                    <div><strong>Date:</strong> {{ highest_income.date.strftime('%B %d, %Y') }}</div>
+                    {% if highest_income.description %}
+                        <div class="mt-1"><strong>Description:</strong> {{ highest_income.description }}</div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="text-secondary m-0 py-3">No income entries found in this period.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Highest Expense -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+            <h5 class="card-title font-outfit fw-bold mb-3 text-danger">
+                <i class="bi bi-arrow-down-circle-fill me-2"></i> Highest Expense
+            </h5>
+            {% if highest_expense %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold font-outfit fs-4">-{{ currency_symbol }}{{ "%.2f" | format(highest_expense.amount) }}</span>
+                    <span class="badge bg-danger-subtle text-danger">{{ highest_expense.category }}</span>
+                </div>
+                <div class="text-muted fs-7">
+                    <div><strong>Date:</strong> {{ highest_expense.date.strftime('%B %d, %Y') }}</div>
+                    {% if highest_expense.description %}
+                        <div class="mt-1"><strong>Description:</strong> {{ highest_expense.description }}</div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="text-secondary m-0 py-3">No expense entries found in this period.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Category Breakdown Tables -->
+<div class="row g-4 mb-4">
+    <!-- Category-wise Expense Breakdown -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+            <h5 class="card-title font-outfit fw-bold mb-3">Expenses by Category</h5>
+            {% if category_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-end" style="width: 100px;">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat, amt in category_expenses.items() %}
+                                <tr>
+                                    <td>{{ cat }}</td>
+                                    <td class="text-end fw-semibold text-danger">-{{ currency_symbol }}{{ "%.2f" | format(amt) }}</td>
+                                    <td class="text-end text-muted">{{ "%.1f" | format((amt / total_expense) * 100) }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-secondary m-0 py-3">No expenses recorded in this period.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Category-wise Income Breakdown -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+            <h5 class="card-title font-outfit fw-bold mb-3">Income by Category</h5>
+            {% if category_incomes %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-end" style="width: 100px;">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat, amt in category_incomes.items() %}
+                                <tr>
+                                    <td>{{ cat }}</td>
+                                    <td class="text-end fw-semibold text-success">+{{ currency_symbol }}{{ "%.2f" | format(amt) }}</td>
+                                    <td class="text-end text-muted">{{ "%.1f" | format((amt / total_income) * 100) }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-secondary m-0 py-3">No income recorded in this period.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Log of All Transactions in Period -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+            <h5 class="card-title font-outfit fw-bold mb-4">Period Transaction Logs</h5>
+            
+            <ul class="nav nav-tabs mb-3" id="reportsTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-pane" type="button" role="tab" aria-controls="all-pane" aria-selected="true">All</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="incomes-tab" data-bs-toggle="tab" data-bs-target="#incomes-pane" type="button" role="tab" aria-controls="incomes-pane" aria-selected="false">Incomes</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="expenses-tab" data-bs-toggle="tab" data-bs-target="#expenses-pane" type="button" role="tab" aria-controls="expenses-pane" aria-selected="false">Expenses</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="reportsTabContent">
+                <!-- All Pane -->
+                <div class="tab-pane fade show active" id="all-pane" role="tabpanel" aria-labelledby="all-tab" tabindex="0">
+                    {% set all_txs = [] %}
+                    {% for inc in incomes %}
+                        {% set _ = all_txs.append({'date': inc.date, 'type': 'income', 'category': inc.category, 'description': inc.description, 'amount': inc.amount}) %}
+                    {% endfor %}
+                    {% for exp in expenses %}
+                        {% set _ = all_txs.append({'date': exp.date, 'type': 'expense', 'category': exp.category, 'description': exp.description, 'amount': exp.amount}) %}
+                    {% endfor %}
+                    {% set all_txs = all_txs | sort(attribute='date', reverse=True) %}
+
+                    {% if all_txs %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for tx in all_txs %}
+                                        <tr>
+                                            <td>{{ tx.date.strftime('%b %d, %Y') }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if tx.type == 'income' else 'danger' }}-subtle text-{{ 'success' if tx.type == 'income' else 'danger' }}">
+                                                    {{ tx.type | capitalize }}
+                                                </span>
+                                            </td>
+                                            <td>{{ tx.category }}</td>
+                                            <td class="text-muted">{{ tx.description or '-' }}</td>
+                                            <td class="text-end fw-bold text-{{ 'success' if tx.type == 'income' else 'danger' }}">
+                                                {{ '+' if tx.type == 'income' else '-' }}{{ currency_symbol }}{{ "%.2f" | format(tx.amount) }}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-secondary text-center py-4">No transactions found in this range.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Incomes Pane -->
+                <div class="tab-pane fade" id="incomes-pane" role="tabpanel" aria-labelledby="incomes-tab" tabindex="0">
+                    {% if incomes %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for inc in incomes %}
+                                        <tr>
+                                            <td>{{ inc.date.strftime('%b %d, %Y') }}</td>
+                                            <td><span class="badge bg-success-subtle text-success">{{ inc.category }}</span></td>
+                                            <td class="text-muted">{{ inc.description or '-' }}</td>
+                                            <td class="text-end fw-bold text-success">+{{ currency_symbol }}{{ "%.2f" | format(inc.amount) }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-secondary text-center py-4">No income records in this range.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Expenses Pane -->
+                <div class="tab-pane fade" id="expenses-pane" role="tabpanel" aria-labelledby="expenses-tab" tabindex="0">
+                    {% if expenses %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exp in expenses %}
+                                        <tr>
+                                            <td>{{ exp.date.strftime('%b %d, %Y') }}</td>
+                                            <td><span class="badge bg-danger-subtle text-danger">{{ exp.category }}</span></td>
+                                            <td class="text-muted">{{ exp.description or '-' }}</td>
+                                            <td class="text-end fw-bold text-danger">-{{ currency_symbol }}{{ "%.2f" | format(exp.amount) }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-secondary text-center py-4">No expense records in this range.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle custom date range view dynamically
+    const presetSelect = document.getElementById('presetSelect');
+    const customFields = document.querySelectorAll('.custom-date-field');
+
+    presetSelect.addEventListener('change', function() {
+        if (this.value === 'custom') {
+            customFields.forEach(el => el.classList.remove('d-none'));
+        } else {
+            customFields.forEach(el => el.classList.add('d-none'));
+        }
+    });
+</script>
+{% endblock %}

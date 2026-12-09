@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - SmartTrack{% endblock %}
+{% block header_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-8">
+        <!-- Application Preferences Card -->
+        <div class="card border-0 shadow-sm p-4 rounded-4 mb-4">
+            <h5 class="card-title font-outfit fw-bold mb-4">Display Preferences</h5>
+            
+            <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-3 mb-3">
+                <div>
+                    <h6 class="fw-bold mb-1">Application Theme</h6>
+                    <p class="text-secondary fs-8 m-0">SmartTrack uses a clean white and parrot green design.</p>
+                </div>
+                <div>
+                    <span class="badge px-3 py-2 fs-7" style="background-color: #44be08; color: #ffffff;">Parrot Green</span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-3">
+                <div>
+                    <h6 class="fw-bold mb-1">Pagination Items</h6>
+                    <p class="text-secondary fs-8 m-0">Number of logs visible per page. Default value is configured globally in config.py.</p>
+                </div>
+                <div>
+                    <span class="badge bg-secondary-subtle text-dark fs-7 px-3 py-2">10 records / page</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger Zone Card -->
+        <div class="card border border-danger shadow-sm p-4 rounded-4">
+            <h5 class="card-title font-outfit fw-bold text-danger mb-4">Danger Zone</h5>
+            
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-3 border rounded-3 mb-3 border-danger-subtle bg-danger-subtle bg-opacity-10">
+                <div>
+                    <h6 class="fw-bold mb-1 text-danger">Reset Financial Logs</h6>
+                    <p class="text-secondary fs-8 m-0">Delete all your income and expense transaction entries. This action is irreversible.</p>
+                </div>
+                <div>
+                    <button class="btn btn-outline-danger btn-sm" onclick="alert('Account clearing features are configured at the DB cascades, and can be activated via administrative API endpoints.')">
+                        Clear Transaction Logs
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-3 border rounded-3 border-danger-subtle bg-danger-subtle bg-opacity-10">
+                <div>
+                    <h6 class="fw-bold mb-1 text-danger">Delete Account</h6>
+                    <p class="text-secondary fs-8 m-0">Permanently delete your profile and all associated data from the servers.</p>
+                </div>
+                <div>
+                    <button class="btn btn-danger btn-sm" onclick="alert('To delete your account, please contact the system administrator.')">
+                        Delete Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleTheme() {
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) {
+            themeBtn.click();
+        }
+    }
+</script>
+{% endblock %}
